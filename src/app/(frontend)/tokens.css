@@ -1,0 +1,46 @@
+/* Design tokens — single source of truth (design-system plan, Phase 0).
+ *
+ * OWNER DECISIONS PENDING: every declaration below is commented out until the
+ * owner sets it. Candidates extracted from the current site by audit.md are
+ * noted per line — they are starting points, not decisions.
+ *
+ * Recorded decisions (fill in when made):
+ * - Content edges sit ON dots or BETWEEN them: <OWNER>
+ * - Image frames: shadow on cards/interactive elements only, plain 1px
+ *   --card-border on images (recommended) — confirmed: <OWNER>
+ */
+
+:root {
+  /* ── grid ─────────────────────────────────────────────── */
+  /* --u: <OWNER>;                 grid unit = dot spacing.
+                                   candidates: 32px (body today) vs 64px
+                                   (DialKit override on the work page) */
+
+  /* ── color ────────────────────────────────────────────── */
+  /* --page-bg: <OWNER>;           candidates: #cbbbb9 (today's tan-pink) or
+                                   #e0e0e0 (work-page DialKit override) */
+  /* --dot: <OWNER>;               candidates: #ad9f9d or #919191 (same split) */
+  /* --ink: <OWNER>;               candidate: #000200 (body color today) */
+  /* --ink-muted: <OWNER>;         candidate: today it's opacity-50/60 on ink */
+  /* --card-bg: <OWNER>;           candidate: #C6B79C (the tan, used everywhere) */
+  /* --card-line: <OWNER>;         candidates: #3D3D3D (kv cell outlines) or
+                                   #c0b7a4 (the p graph-paper lines) */
+  /* --card-border: <OWNER>;       candidates: #3D3D3D (detail cards) vs
+                                   black (work-page cards) — pick one */
+  /* --accent: <OWNER>;            no live accent exists today; #00f1a2 teal
+                                   appears once in dead timeline code */
+  /* --shadow: <OWNER>;            hard offset shadow color; drop-shadow-md is
+                                   the closest thing today (soft, to be replaced) */
+
+  /* ── type ─────────────────────────────────────────────── */
+  /* --font-mono: <OWNER>;         candidate: 'iA Writer Mono', monospace
+                                   (already @font-face'd and on body) */
+  /* --font-nav: <OWNER>;          today nav uses Tailwind font-sans; may equal
+                                   --font-mono — decide once */
+
+  /* type scale: 4 sizes max — page title / section label / body / caption */
+  /* --text-title: <OWNER>;        candidate: 16px bold (current h1) */
+  /* --text-label: <OWNER>;        candidate: 12px uppercase tracking-wider */
+  /* --text-body: <OWNER>;         candidates: 16px (html) vs 14px (text-sm) */
+  /* --text-caption: <OWNER>;      candidate: 12px */
+}
