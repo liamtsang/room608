@@ -1,4 +1,4 @@
-import { cache } from 'react'
+import { cache, Fragment } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -29,6 +29,30 @@ const getProject = cache(async (slug: string): Promise<Project | null> => {
 
 function projectImages(project: Project): Media[] {
   return (project.images ?? []).filter((img): img is Media => typeof img !== 'number')
+}
+
+// Neighbours in the same -date ordering the work page uses, for prev/next.
+const getNeighbours = cache(async (id: number) => {
+  const payload = await getPayload({ config: await config })
+  const { docs } = await payload.find({
+    collection: 'projects',
+    sort: '-date',
+    limit: 0,
+    depth: 0,
+    select: { title: true, slug: true },
+  })
+  const withSlug = docs.filter((p) => p.slug)
+  const idx = withSlug.findIndex((p) => p.id === id)
+  return {
+    prev: idx > 0 ? withSlug[idx - 1] : null,
+    next: idx >= 0 && idx < withSlug.length - 1 ? withSlug[idx + 1] : null,
+  }
+})
+
+// Vimeo player chrome (play bar, buttons) in the accent teal — the play
+// affordance is a primary action. Mirrors --accent in tokens.css.
+function accentEmbedSrc(url: string): string {
+  return `${url}${url.includes('?') ? '&' : '?'}color=0f766e`
 }
 
 export async function generateMetadata({
@@ -135,9 +159,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const images = projectImages(project)
   const credits = project.credits ?? []
   const awards = project.awards ?? []
+  const { prev, next } = await getNeighbours(project.id)
 
   return (
-    <div className="dot-grid-bg min-h-screen w-full overflow-y-auto text-black">
+    <div className="page min-h-screen w-full">
       {/* Structured data: strongest signal tying creators' names to this work. */}
       <script
         type="application/ld+json"
@@ -145,79 +170,94 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(project)) }}
       />
 
-      <div className="mx-auto flex max-w-2xl flex-col gap-6 p-4 text-sm leading-6 md:p-8 md:pt-24">
-        <nav className="text-xs">
-          <Link href="/sitemap" className="underline hover:no-underline">
-            ← sitemap
-          </Link>
-        </nav>
+      <div className="column">
+        <div className="page-sections">
+          <nav className="t-caption">
+            <Link href="/">← work</Link>
+          </nav>
 
-        <h1 className="m-0 text-base font-bold leading-6">{project.title}</h1>
+          <h1 className="m-0 t-title">{project.title}</h1>
 
-        {project.vimeoUrl && (
-          <div className="relative aspect-video overflow-hidden">
-            <iframe
-              src={project.vimeoUrl}
-              title={project.title}
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full"
-            />
-          </div>
-        )}
+          {project.vimeoUrl && (
+            <div className="img-frame relative aspect-video overflow-hidden">
+              <iframe
+                src={accentEmbedSrc(project.vimeoUrl)}
+                title={project.title}
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full"
+              />
+            </div>
+          )}
 
-        {credits.length > 0 && (
-          <section aria-label="Credits">
-            <h2 className="mb-1 text-xs font-normal uppercase tracking-wider opacity-50">
-              Credits
-            </h2>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6">
-              {credits.map((c, i) => (
-                <div key={i} className="col-span-2 grid grid-cols-subgrid">
-                  <dt className="opacity-50">{c.role}</dt>
-                  <dd className="m-0">{c.name}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
+          {credits.length > 0 && (
+            <section aria-label="Credits" className="card card--kv">
+              <h2 className="m-0 card__header font-normal">Credits</h2>
+              <dl className="card__body">
+                {credits.map((c, i) => (
+                  <Fragment key={i}>
+                    <dt className="card__key">{c.role}</dt>
+                    <dd className="card__val">{c.name}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </section>
+          )}
 
-        {project.description && (
-          <section>
-            <RichText data={project.description} />
-          </section>
-        )}
+          {project.description && (
+            <section className="card card--prose">
+              <h2 className="m-0 card__header font-normal">Synopsis</h2>
+              <div className="card__body">
+                <RichText data={project.description} />
+              </div>
+            </section>
+          )}
 
-        {awards.length > 0 && (
-          <section aria-label="Awards">
-            <h2 className="mb-1 text-xs font-normal uppercase tracking-wider opacity-50">
-              Awards
-            </h2>
-            <ul>
-              {awards.map((a, i) => (
-                <li key={i}>
-                  {awardLabel(a.type)}
-                  {a.details ? ` — ${a.details}` : ''}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+          {awards.length > 0 && (
+            <section aria-label="Awards" className="card card--tally">
+              <h2 className="m-0 card__header font-normal">Awards</h2>
+              <div className="card__body">
+                {awards.map((a, i) => (
+                  <Fragment key={i}>
+                    <span className="card__count">×1</span>
+                    <span>
+                      {awardLabel(a.type)}
+                      {a.details ? ` — ${a.details}` : ''}
+                    </span>
+                  </Fragment>
+                ))}
+              </div>
+            </section>
+          )}
 
-        {images.length > 0 && (
-          <section aria-label="Images" className="flex flex-col gap-3">
-            {images.map((img) =>
-              img.url ? (
-                <img
-                  key={img.id}
-                  src={img.url}
-                  alt={img.alt ?? project.title}
-                  className="w-full"
-                />
-              ) : null,
-            )}
-          </section>
-        )}
+          {images.length > 0 && (
+            <section aria-label="Images" className="grid gap-[var(--u)]">
+              {images.map((img) =>
+                img.url ? (
+                  <img
+                    key={img.id}
+                    src={img.url}
+                    alt={img.alt ?? project.title}
+                    className="img-frame w-full"
+                  />
+                ) : null,
+              )}
+            </section>
+          )}
+
+          {(prev || next) && (
+            <nav aria-label="Project navigation" className="flex justify-between gap-[var(--u)]">
+              {prev ? <Link href={`/projects/${prev.slug}`}>← {prev.title}</Link> : <span />}
+              {next ? (
+                <Link href={`/projects/${next.slug}`} className="text-right">
+                  {next.title} →
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
+          )}
+        </div>
       </div>
     </div>
   )
