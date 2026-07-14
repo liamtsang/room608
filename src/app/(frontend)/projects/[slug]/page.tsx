@@ -172,7 +172,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <div className="column">
         <div className="page-sections">
-          <nav className="t-caption">
+          <nav className="t-caption h-[var(--u)] content-center">
             <Link href="/">← work</Link>
           </nav>
 

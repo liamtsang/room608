@@ -69,17 +69,12 @@ body {
 
 body {
   font-family: var(--font-mono);
-  line-height: 1.8;
+  line-height: var(--u); /* 1lh = 1 unit: text rows and prose texture ride the grid */
   height: fit-content;
   min-height: 100%;
 
   margin: 0;
   color: var(--ink);
-
-  @media (max-width: 1024px) {
-    font-size: 15px;
-    line-height: 24px;
-  }
 }
 
 /* ── Grid system (Phase 1) ───────────────────────────────────
@@ -92,9 +87,14 @@ body {
   background-color: var(--page-bg);
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: var(--u) var(--u);
-  /* radial tiles center their dot at u/2; this offset (see --dot-align) puts
-     dots on whole multiples of --u so unit-aligned edges sit ON dots. */
-  background-position: calc(var(--u) * var(--dot-align)) calc(var(--u) * var(--dot-align));
+  /* Horizontally the pattern anchors to the CENTER: the column is centered and
+     24u wide, so a dot column at 50% puts the column edges ON dots at any
+     viewport width (a left-anchored pattern only aligns when the gutter
+     happens to be a whole unit). Vertically it anchors to the top, where
+     .page-sections starts at a unit multiple. --dot-align (tokens) picks
+     ON (0.5) vs BETWEEN (0). */
+  background-position: calc(50% + var(--u) * (var(--dot-align) - 0.5))
+    calc(var(--u) * var(--dot-align));
 }
 
 .column {
@@ -112,16 +112,6 @@ body {
   @media (max-width: 768px) {
     padding-block: calc(var(--u) * 2) calc(var(--u) * 2);
   }
-}
-
-/* TEMP — Phase 3 debug overlay: swaps dots for full lines through the dot
-   positions. Remove before the final Phase 4 commit. */
-.page.debug-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 0, 0, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 0, 0, 0.35) 1px, transparent 1px);
-  background-position: calc(var(--u) * var(--dot-align) + var(--u) / 2)
-    calc(var(--u) * var(--dot-align) + var(--u) / 2);
 }
 
 /* Accent has exactly three jobs: links, primary actions, the logo. Content
@@ -169,6 +159,7 @@ button:focus-visible {
 
 .card__header {
   font-size: var(--text-label);
+  line-height: calc(var(--u) / 2); /* strip totals exactly one unit tall */
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: calc(var(--u) / 4) calc(var(--u) / 2);

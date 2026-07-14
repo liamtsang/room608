@@ -58,7 +58,7 @@ export default async function About() {
                 alt=""
                 width={120}
                 height={120}
-                className="img-frame object-cover aspect-square w-full select-none"
+                className="img-frame object-cover h-[calc(var(--u)*4)] w-full select-none"
                 style={{ objectPosition: origin }}
               />
             ))}
