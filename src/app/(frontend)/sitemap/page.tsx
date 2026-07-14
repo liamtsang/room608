@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   description: 'Index of every page on room608.nyc.',
 }
 
+const BRANCH = '├── '
+const LAST = '└── '
+
 export default async function SitemapPage() {
   const payload = await getPayload({ config: await config })
   const { docs } = await payload.find({
@@ -23,46 +26,47 @@ export default async function SitemapPage() {
   const projects = docs.filter((p) => p.slug)
 
   return (
-    <div className="dot-grid-bg min-h-screen text-black">
+    <div className="page min-h-screen">
       <MobileHamburger />
-      <div className="mx-auto max-w-3xl p-4 font-mono text-xs leading-5 md:p-8 md:pt-24">
-        <p className="mb-2">room608.nyc</p>
-        <ul>
-          <li className="flex">
-            <span className="select-none whitespace-pre shrink-0">├── </span>
-            <Link href="/" className="underline hover:no-underline">
-              Home
-            </Link>
-          </li>
-          <li className="flex">
-            <span className="select-none whitespace-pre shrink-0">├── </span>
-            <Link href="/about" className="underline hover:no-underline">
-              About
-            </Link>
-          </li>
-          <li>
-            <span className="select-none whitespace-pre">└── </span>Projects
-            <ul>
-              {projects.map((p, i) => (
-                <li key={p.id} className="flex">
-                  <span className="select-none whitespace-pre shrink-0">
-                    {'    '}
-                    {i === projects.length - 1 ? '└── ' : '├── '}
-                  </span>
-                  <Link href={`/projects/${p.slug}`} className="underline hover:no-underline">
-                    {p.title}
-                  </Link>
-                </li>
-              ))}
-              {projects.length === 0 && (
-                <li className="flex">
-                  <span className="select-none whitespace-pre shrink-0">{'    '}└── </span>
-                  <span className="opacity-60">(none yet)</span>
-                </li>
-              )}
+      <div className="column">
+        <div className="page-sections t-caption">
+          <div className="card">
+            <h1 className="m-0 card__header font-normal">room608.nyc</h1>
+            <ul className="card__body m-0 list-none">
+              <li className="flex">
+                <span className="select-none whitespace-pre shrink-0">{BRANCH}</span>
+                <Link href="/">Home</Link>
+              </li>
+              <li className="flex">
+                <span className="select-none whitespace-pre shrink-0">{BRANCH}</span>
+                <Link href="/about">About</Link>
+              </li>
+              <li>
+                <span className="select-none whitespace-pre">{LAST}</span>Projects
+                <ul className="m-0 p-0 list-none">
+                  {projects.map((p, i) => (
+                    <li key={p.id} className="flex">
+                      <span className="select-none whitespace-pre shrink-0">
+                        {'    '}
+                        {i === projects.length - 1 ? LAST : BRANCH}
+                      </span>
+                      <Link href={`/projects/${p.slug}`}>{p.title}</Link>
+                    </li>
+                  ))}
+                  {projects.length === 0 && (
+                    <li className="flex">
+                      <span className="select-none whitespace-pre shrink-0">
+                        {'    '}
+                        {LAST}
+                      </span>
+                      <span className="text-[var(--ink-muted)]">(none yet)</span>
+                    </li>
+                  )}
+                </ul>
+              </li>
             </ul>
-          </li>
-        </ul>
+          </div>
+        </div>
       </div>
     </div>
   )
