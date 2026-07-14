@@ -1,46 +1,40 @@
 /* Design tokens — single source of truth (design-system plan, Phase 0).
  *
- * OWNER DECISIONS PENDING: every declaration below is commented out until the
- * owner sets it. Candidates extracted from the current site by audit.md are
- * noted per line — they are starting points, not decisions.
- *
- * Recorded decisions (fill in when made):
- * - Content edges sit ON dots or BETWEEN them: <OWNER>
- * - Image frames: shadow on cards/interactive elements only, plain 1px
- *   --card-border on images (recommended) — confirmed: <OWNER>
+ * Recorded decisions:
+ * - Grid alignment: content edges sit ON dots. Pickable via --dot-align:
+ *   0.5 → dots land on multiples of --u, so unit-aligned edges hit dots (ON);
+ *   0   → dots sit half a cell off, edges fall BETWEEN dots.
+ * - Frames: hard offset shadow on cards and interactive elements only;
+ *   images get a plain 1px --card-border frame, no shadow.
+ * - --font-nav = --font-mono: the nav speaks the same typewriter voice.
+ * - The work page (Workspace/ProjectConveyor/MobileGrid) is an exempt
+ *   freeform canvas — not migrated.
  */
 
 :root {
   /* ── grid ─────────────────────────────────────────────── */
-  /* --u: <OWNER>;                 grid unit = dot spacing.
-                                   candidates: 32px (body today) vs 64px
-                                   (DialKit override on the work page) */
+  --u: 32px; /* grid unit = dot spacing */
+  --dot-align: 0.5; /* 0.5 = content ON dots, 0 = BETWEEN dots */
 
   /* ── color ────────────────────────────────────────────── */
-  /* --page-bg: <OWNER>;           candidates: #cbbbb9 (today's tan-pink) or
-                                   #e0e0e0 (work-page DialKit override) */
-  /* --dot: <OWNER>;               candidates: #ad9f9d or #919191 (same split) */
-  /* --ink: <OWNER>;               candidate: #000200 (body color today) */
-  /* --ink-muted: <OWNER>;         candidate: today it's opacity-50/60 on ink */
-  /* --card-bg: <OWNER>;           candidate: #C6B79C (the tan, used everywhere) */
-  /* --card-line: <OWNER>;         candidates: #3D3D3D (kv cell outlines) or
-                                   #c0b7a4 (the p graph-paper lines) */
-  /* --card-border: <OWNER>;       candidates: #3D3D3D (detail cards) vs
-                                   black (work-page cards) — pick one */
-  /* --accent: <OWNER>;            no live accent exists today; #00f1a2 teal
-                                   appears once in dead timeline code */
-  /* --shadow: <OWNER>;            hard offset shadow color; drop-shadow-md is
-                                   the closest thing today (soft, to be replaced) */
+  --page-bg: #cbbbb9;
+  --dot: #ad9f9d;
+  --ink: #000200; /* primary text */
+  --ink-muted: #56524b; /* secondary text, captions, kv keys */
+  --card-bg: #c6b79c; /* tan */
+  --card-line: #c0b7a4; /* internal graph-paper + cell dividers */
+  --card-cell: #d3c8b3; /* graph-paper cell fill (card-internal) */
+  --card-border: #3d3d3d; /* dark card outline */
+  --accent: #0f766e; /* teal — links, primary actions, logo. Nothing else. */
+  --shadow: #3d3d3d; /* hard offset shadow color */
 
   /* ── type ─────────────────────────────────────────────── */
-  /* --font-mono: <OWNER>;         candidate: 'iA Writer Mono', monospace
-                                   (already @font-face'd and on body) */
-  /* --font-nav: <OWNER>;          today nav uses Tailwind font-sans; may equal
-                                   --font-mono — decide once */
+  --font-mono: 'iA Writer Mono', monospace;
+  --font-nav: var(--font-mono);
 
-  /* type scale: 4 sizes max — page title / section label / body / caption */
-  /* --text-title: <OWNER>;        candidate: 16px bold (current h1) */
-  /* --text-label: <OWNER>;        candidate: 12px uppercase tracking-wider */
-  /* --text-body: <OWNER>;         candidates: 16px (html) vs 14px (text-sm) */
-  /* --text-caption: <OWNER>;      candidate: 12px */
+  /* type scale — the only 4 sizes: page title, section label, body, caption */
+  --text-title: 16px;
+  --text-label: 12px;
+  --text-body: 16px;
+  --text-caption: 12px;
 }

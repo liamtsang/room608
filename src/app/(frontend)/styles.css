@@ -13,8 +13,16 @@
       format('woff');
 }
 
-:root {
-  --font-mono: 'Roboto Mono', monospace;
+@font-face {
+  font-family: 'iA Writer Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src:
+    url(https://cdn.jsdelivr.net/fontsource/fonts/ia-writer-mono@latest/latin-700-normal.woff2)
+      format('woff2'),
+    url(https://cdn.jsdelivr.net/fontsource/fonts/ia-writer-mono@latest/latin-700-normal.woff)
+      format('woff');
 }
 
 * {
@@ -24,20 +32,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom reticle cursor across the frontend. Hotspot = the center dot (17,18).
-   Universal selector beats UA defaults on buttons/links; explicit class-level
-   cursors (e.g. the timeline's grab) keep their own via higher specificity. */
-/**,
-*::before,
-*::after {
-  cursor:
-    url('/crosshair_red.svg') 17 18,
-    auto;
-}*/
-
 html {
-  font-size: 16px;
-  line-height: 32px;
+  font-size: var(--text-body);
+  line-height: var(--u);
 
   background: rgb(0, 0, 0);
   -webkit-font-smoothing: antialiased;
@@ -48,20 +45,13 @@ html,
   height: 100%;
 }
 
+/* Legacy line-grid vars, consumed by .dot-grid-bg on the exempt work page and
+   the layout backdrop. Mapped onto tokens so the canvas matches the system. */
 body {
-  --dot-bg: #cbbbb9;
-  --dot-color: #ad9f9d;
+  --dot-bg: var(--page-bg);
+  --dot-color: var(--dot);
   --dot-size: 2px;
-  --dot-space: 32px;
-}
-
-main {
-  /*background:
-    linear-gradient(90deg, var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%)
-      center / var(--dot-space) var(--dot-space),
-    linear-gradient(var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center /
-      var(--dot-space) var(--dot-space),
-    var(--dot-color);*/
+  --dot-space: var(--u);
 }
 
 #transitionWrapper {
@@ -78,15 +68,13 @@ main {
 }
 
 body {
-  font-family:
-    iA Writer Mono,
-    system-ui;
+  font-family: var(--font-mono);
   line-height: 1.8;
   height: fit-content;
   min-height: 100%;
 
   margin: 0;
-  color: #000200;
+  color: var(--ink);
 
   @media (max-width: 1024px) {
     font-size: 15px;
@@ -94,6 +82,195 @@ body {
   }
 }
 
+/* ── Grid system (Phase 1) ───────────────────────────────────
+   One coordinate system: the dots and the content share this wrapper as their
+   origin, so unit-aligned content stays on the grid at any viewport width. */
+
+.page {
+  min-height: 100vh;
+  color: var(--ink);
+  background-color: var(--page-bg);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: var(--u) var(--u);
+  /* radial tiles center their dot at u/2; this offset (see --dot-align) puts
+     dots on whole multiples of --u so unit-aligned edges sit ON dots. */
+  background-position: calc(var(--u) * var(--dot-align)) calc(var(--u) * var(--dot-align));
+}
+
+.column {
+  width: min(calc(var(--u) * 24), calc(100% - var(--u) * 2));
+  margin-inline: auto;
+}
+
+/* Major sections are re-anchored by the parent grid — no margin chains off
+   variable-height content, so drift can't accumulate down the page. */
+.page-sections {
+  display: grid;
+  row-gap: var(--u);
+  padding-block: calc(var(--u) * 3) calc(var(--u) * 2);
+
+  @media (max-width: 768px) {
+    padding-block: calc(var(--u) * 2) calc(var(--u) * 2);
+  }
+}
+
+/* TEMP — Phase 3 debug overlay: swaps dots for full lines through the dot
+   positions. Remove before the final Phase 4 commit. */
+.page.debug-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 0, 0, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 0, 0, 0.35) 1px, transparent 1px);
+  background-position: calc(var(--u) * var(--dot-align) + var(--u) / 2)
+    calc(var(--u) * var(--dot-align) + var(--u) / 2);
+}
+
+/* Accent has exactly three jobs: links, primary actions, the logo. Content
+   links live inside .page; the nav and the exempt work canvas stay out. */
+.page a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Type roles — the whole scale, nothing else. */
+.t-title {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+
+.t-label {
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.t-caption {
+  font-size: var(--text-caption);
+  line-height: calc(var(--u) * 0.75);
+}
+
+/* ── The index card (Phase 2) — the ONLY container ───────────
+   Anatomy is fixed: tan bg, 1px dark border, hard offset shadow, optional
+   header strip. Only the body varies (kv / prose / tally / action). No rule
+   outside this block may combine background + border + shadow. */
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: calc(var(--u) / 8) calc(var(--u) / 8) 0 var(--shadow);
+}
+
+.card__header {
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: calc(var(--u) / 4) calc(var(--u) / 2);
+  border-bottom: 1px solid var(--card-border);
+}
+
+.card__body {
+  padding: calc(var(--u) / 2);
+}
+
+/* kv + tally bodies: two-column tables with --card-line cell dividers.
+   kv = key/value (credits, form fields); tally = count/description (awards). */
+.card--kv .card__body,
+.card--tally .card__body {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  padding: 0;
+  margin: 0;
+}
+
+.card--kv .card__body > *,
+.card--tally .card__body > * {
+  margin: 0;
+  padding: calc(var(--u) / 4) calc(var(--u) / 2);
+  border-bottom: 1px solid var(--card-line);
+  min-width: 0;
+}
+
+.card--kv .card__body > :nth-last-child(-n + 2),
+.card--tally .card__body > :nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.card__key,
+.card__count {
+  border-right: 1px solid var(--card-line);
+}
+
+.card__key {
+  color: var(--ink-muted);
+}
+
+.card__count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.card__row-full {
+  grid-column: 1 / -1;
+}
+
+/* Form fields live inside kv value cells; the cell is the box, not the input. */
+.card--kv input:not([type='hidden']),
+.card--kv textarea {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.card--kv input:focus-visible,
+.card--kv textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Primary action (send / submit): accent-colored instance of the card
+   treatment — same border + hard shadow. */
+.card--action {
+  background: var(--accent);
+  color: white;
+  border: 1px solid var(--card-border);
+  box-shadow: calc(var(--u) / 8) calc(var(--u) / 8) 0 var(--shadow);
+  font: inherit;
+  padding: calc(var(--u) / 8) calc(var(--u) / 2);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.card--action:active {
+  translate: 2px 2px;
+  box-shadow: calc(var(--u) / 16) calc(var(--u) / 16) 0 var(--shadow);
+}
+
+.card--action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Images get the lighter frame: 1px border, no shadow (tokens decision). */
+.img-frame {
+  display: block;
+  border: 1px solid var(--card-border);
+}
+
+/* card--prose texture: paragraphs carry the graph-paper grid, sized by the
+   type cell (1ch × 1lh) and positioned relative to the text — a related but
+   independent grid from the page dots. */
 .payload-richtext p {
   max-width: 55ch;
 }
@@ -101,20 +278,18 @@ body {
 p {
   width: fit-content;
   --cell-border: 0.75px;
-  --cell-color: #c0b7a4;
-  --cell-fill: #d3c8b3;
   background-image:
     repeating-linear-gradient(
       to right,
-      var(--cell-color) 0 var(--cell-border),
+      var(--card-line) 0 var(--cell-border),
       transparent var(--cell-border) 1ch
     ),
     repeating-linear-gradient(
       to bottom,
-      var(--cell-color) 0 var(--cell-border),
+      var(--card-line) 0 var(--cell-border),
       transparent var(--cell-border) 1lh
     ),
-    repeating-linear-gradient(to right, var(--cell-fill) 0 1ch, transparent 1ch calc(1ch));
+    repeating-linear-gradient(to right, var(--card-cell) 0 1ch, transparent 1ch calc(1ch));
   background-size:
     1ch 100%,
     100% 1lh,
@@ -123,236 +298,10 @@ p {
   padding-right: 1ch;
 
   @media (max-width: 1024px) {
-    margin: calc(var(--base) * 0.75) 0;
-  }
-}
-
-a {
-  /*color: currentColor;*/
-
-  &:focus {
-    opacity: 0.8;
-    outline: none;
-  }
-
-  &:active {
-    opacity: 0.7;
-    outline: none;
+    margin: calc(var(--u) / 2) 0;
   }
 }
 
 svg {
   vertical-align: middle;
-}
-
-/* ── Timeline ─────────────────────────────────────────── */
-
-.timeline {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 96px;
-  background: #323232;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  z-index: 100;
-  overflow: hidden;
-  cursor: grab;
-  user-select: none;
-  border-top: 1px solid #868686;
-}
-
-.timeline-mobile {
-  position: relative;
-  bottom: auto;
-  height: 108px;
-  border-top: none;
-  border-bottom: 1px solid #868686;
-  flex-shrink: 0;
-}
-
-.timeline-track {
-  position: relative;
-  height: 100%;
-}
-
-#timeline-track-blur {
-  width: 20rem;
-  height: 100%;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  overflow: hidden;
-  background: #323232;
-  background: linear-gradient(
-    90deg,
-    rgba(50, 50, 50, 1) 0%,
-    rgba(50, 50, 50, 0.8) 4%,
-    rgba(0, 0, 0, 0) 8%,
-    rgba(0, 0, 0, 0) 50%,
-    rgba(0, 0, 0, 0) 92%,
-    rgba(50, 50, 50, 0.83) 96%,
-    rgba(50, 50, 50, 1) 100%
-  );
-  z-index: 999;
-  pointer-events: none;
-}
-
-#timeline-track-wrapper {
-  width: 20rem;
-  height: 100%;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  overflow: hidden;
-}
-
-/* Minor ticks — short, evenly spaced */
-.timeline-tick {
-  position: absolute;
-  bottom: 12px;
-  width: 1px;
-  height: 12px;
-  background: rgba(255, 255, 255, 0.8);
-}
-
-/* Major ticks — project markers, taller */
-.timeline-marker {
-  position: absolute;
-  bottom: 12px;
-  width: 1px;
-  height: 28px;
-  background: rgba(255, 255, 255, 0.8);
-  transition:
-    background 0.15s ease,
-    height 0.15s ease;
-}
-
-.timeline-mobile .timeline-tick {
-  bottom: 36px;
-}
-
-.timeline-mobile .timeline-marker {
-  bottom: auto;
-  top: 36px;
-}
-
-.timeline-mobile .timeline-marker-label {
-  bottom: auto;
-  top: calc(100% + 6px);
-}
-
-.timeline-marker[data-selected] {
-  background: #00f1a2;
-  height: 36px;
-}
-
-/* Label floats above the selected marker */
-.timeline-marker-label {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 10px;
-  line-height: 1.3;
-  font-family:
-    iA Writer Mono,
-    var(--font-mono),
-    monospace;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.timeline-marker[data-selected] .timeline-marker-label {
-  opacity: 1;
-}
-
-.timeline-marker-title {
-  font-weight: 500;
-}
-
-.timeline-marker-year {
-  font-size: 9px;
-  opacity: 0.5;
-}
-
-.home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  height: 100vh;
-  padding: 45px;
-  max-width: 1024px;
-  margin: 0 auto;
-  overflow: hidden;
-
-  @media (max-width: 400px) {
-    padding: 24px;
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 1;
-
-    h1 {
-      text-align: center;
-    }
-  }
-
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    a {
-      text-decoration: none;
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    .admin {
-      color: rgb(0, 0, 0);
-      background: rgb(1000, 1000, 1000);
-      border: 1px solid rgb(0, 0, 0);
-    }
-
-    .docs {
-      color: rgb(1000, 1000, 1000);
-      background: rgb(0, 0, 0);
-      border: 1px solid rgb(1000, 1000, 1000);
-    }
-  }
-
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    @media (max-width: 1024px) {
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    .codeLink {
-      text-decoration: none;
-      padding: 0 0.5rem;
-      background: rgb(60, 60, 60);
-      border-radius: 4px;
-    }
-  }
 }

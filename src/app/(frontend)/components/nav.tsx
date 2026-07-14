@@ -14,13 +14,16 @@ export default function Nav() {
   const pathname = usePathname()
 
   return (
-    <nav className="hidden md:flex flex-row p-8 fixed top-0 isolate z-10">
+    <nav
+      className="hidden md:flex flex-row fixed top-0 isolate z-10 p-[var(--u)]"
+      style={{ fontFamily: 'var(--font-nav)' }}
+    >
       <Image
         src="/logo hd.png"
         alt="room608 logo"
         width={30}
         height={30}
-        className="border border-[#C6B79C]"
+        className="border border-[var(--card-border)]"
       />
       {links.map(({ href, label }) => {
         const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href)
@@ -28,8 +31,8 @@ export default function Nav() {
           <Link
             key={href}
             href={href}
-            className={`border border-[#C6B79C] border-l-0 w-fit px-2 font-sans ${
-              isActive ? 'text-black font-bold' : 'text-[rgba(0,0,0,0.5)] font-normal'
+            className={`border border-[var(--card-border)] border-l-0 w-fit px-[calc(var(--u)/4)] ${
+              isActive ? 'text-[var(--ink)] font-bold' : 'text-[var(--ink-muted)] font-normal'
             }`}
           >
             {label}

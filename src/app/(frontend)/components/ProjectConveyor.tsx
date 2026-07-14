@@ -888,24 +888,9 @@ export function ProjectConveyor({
         fastExit: [0.1, 0, 1, 0.01], // nav: how fast the leaving item snaps out
         restore: [0.4, 0, 2, 0.05], // nav: how slowly it eases back to a grid tile
       },
-      dots: {
-        bg: '#e0e0e0',
-        color: '#919191',
-        size: [2, 0, 12, 1],
-        space: [64, 4, 96, 1],
-      },
     },
     { id: 'conveyor', persist: true }, // tweaks survive reloads
   )
-
-  // Sync the dot-grid controls onto <body>, where .dot-grid-bg reads them.
-  useEffect(() => {
-    const s = document.body.style
-    s.setProperty('--dot-bg', dials.dots.bg)
-    s.setProperty('--dot-color', dials.dots.color)
-    s.setProperty('--dot-size', `${dials.dots.size}px`)
-    s.setProperty('--dot-space', `${dials.dots.space}px`)
-  }, [dials.dots.bg, dials.dots.color, dials.dots.size, dials.dots.space])
 
   const scrollTarget = useMotionValue(0)
   const scroll = useSpring(scrollTarget, dials.motion.scrollSpring as SpringOptions)
