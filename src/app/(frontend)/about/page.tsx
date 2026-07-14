@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Image from 'next/image'
 import { MobileHamburger } from '../components/MobileHamburger'
 import { ContactForm } from '../components/ContactForm'
@@ -25,78 +26,91 @@ const portraits: { src: string; origin: 'left' | 'center' | 'right' }[] = [
   { src: '/portraits/Ricciardi_01.webp', origin: 'right' },
 ]
 
-const awards: string[] = [
-  '3 News & Documentary Emmy Awards',
-  'Primetime Emmy Award',
-  '18 Emmy Nominations',
-  'Television Academy Honors Award',
-  'Wildscreen Award, Best People and Wildlife Film',
-  'Jackson Wildlife Award, Outstanding Achievement',
-  '4 Daytime Entertainment Emmy Awards',
-  '4 Peabody Awards',
-  '2 Webby Nominations',
-  'SXSW, Audience Award',
-  'BANFF, Best Mountain Wildlife and Natural History Award',
-  '15 New York Emmy Awards',
-  '2 Gold Hugo Awards',
-  'Wildscreen Panda Award, Best Series',
+// Awards ledger: tally count + description (card--tally rows).
+const awards: { count: number; label: string }[] = [
+  { count: 3, label: 'News & Documentary Emmy Awards' },
+  { count: 1, label: 'Primetime Emmy Award' },
+  { count: 18, label: 'Emmy Nominations' },
+  { count: 1, label: 'Television Academy Honors Award' },
+  { count: 1, label: 'Wildscreen Award, Best People and Wildlife Film' },
+  { count: 1, label: 'Jackson Wildlife Award, Outstanding Achievement' },
+  { count: 4, label: 'Daytime Entertainment Emmy Awards' },
+  { count: 4, label: 'Peabody Awards' },
+  { count: 2, label: 'Webby Nominations' },
+  { count: 1, label: 'SXSW, Audience Award' },
+  { count: 1, label: 'BANFF, Best Mountain Wildlife and Natural History Award' },
+  { count: 15, label: 'New York Emmy Awards' },
+  { count: 2, label: 'Gold Hugo Awards' },
+  { count: 1, label: 'Wildscreen Panda Award, Best Series' },
 ]
 
 export default async function About() {
   return (
-    <div className="dot-grid-bg min-h-screen">
+    <div className="page min-h-screen">
       <MobileHamburger />
-      <div className="p-2 md:p-8 md:pt-24 max-w-5xl mx-auto">
-        <div className="flex justify-between gap-4 flex-wrap mb-8">
-          {portraits.map(({ src, origin }) => (
-            <Image
-              key={src}
-              src={src}
-              alt=""
-              width={120}
-              height={120}
-              className="object-cover aspect-square border-2 border-white outline outline-black w-10% md:w-[15%]"
-              style={{ objectPosition: origin }}
-            />
-          ))}
-        </div>
-
-        <div className="">
-          <p className="bg-none">
-            Mark Mannucci and Jon Halperin have been collaborating since 2007. In the past 14 years,
-            through their company, Room 608, Jon and Mark have made films and series for Amazon,
-            YouTube, Netflix, Vox, PBS, PBS Digital, ITVS, The Atlantic, TED, The World, History,
-            and National Geographic. Their work has been screened at festivals around the world and
-            In 2017, they won a National News and Documentary Emmy for Best Science film for A Year
-            In Space. Collectively, in their careers, they have won two Peabody Awards, eight Emmys,
-            and have been nominated another 18 times. Their most recent series, Breaking the
-            Deadlock, has been nominated for two Emmys. Teams at Room 608 can produce anything from
-            vertical animated shorts to multimillion dollar international co-productions.
-          </p>
-        </div>
-
-        <div className="mt-8 grid grid-cols-[auto_auto]">
-          <h2 className="font-bold mb-3">Awards</h2>
-          <div></div>
-          <ul className="grid">
-            {awards.map((award) => (
-              <li key={award}>{award}</li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap items-center justify-end content-between gap-8">
-            {logos.map(({ src, alt }) => (
+      <div className="column">
+        <div className="page-sections">
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-[calc(var(--u)/2)]">
+            {portraits.map(({ src, origin }) => (
               <Image
                 key={src}
                 src={src}
-                alt={alt}
+                alt=""
                 width={120}
-                height={60}
-                className="h-8 md:h-12 mb-2 md:mb-0 w-auto object-contain select-none invert mix-blend-darken"
+                height={120}
+                className="img-frame object-cover aspect-square w-full select-none"
+                style={{ objectPosition: origin }}
               />
             ))}
-          </div>{' '}
+          </div>
+
+          <section className="card card--prose">
+            <h1 className="m-0 card__header font-normal">Room 608</h1>
+            <div className="card__body">
+              <p>
+                Mark Mannucci and Jon Halperin have been collaborating since 2007. In the past 14
+                years, through their company, Room 608, Jon and Mark have made films and series for
+                Amazon, YouTube, Netflix, Vox, PBS, PBS Digital, ITVS, The Atlantic, TED, The World,
+                History, and National Geographic. Their work has been screened at festivals around
+                the world and In 2017, they won a National News and Documentary Emmy for Best
+                Science film for A Year In Space. Collectively, in their careers, they have won two
+                Peabody Awards, eight Emmys, and have been nominated another 18 times. Their most
+                recent series, Breaking the Deadlock, has been nominated for two Emmys. Teams at
+                Room 608 can produce anything from vertical animated shorts to multimillion dollar
+                international co-productions.
+              </p>
+            </div>
+          </section>
+
+          <section aria-label="Awards">
+            <div className="card card--tally">
+              <h2 className="m-0 card__header font-normal">Awards</h2>
+              <div className="card__body">
+                {awards.map(({ count, label }) => (
+                  <Fragment key={label}>
+                    <span className="card__count">×{count}</span>
+                    <span>{label}</span>
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+            {/* Festival logos: one quiet monochrome row below the ledger. */}
+            <div className="mt-[var(--u)] flex flex-wrap items-center gap-[calc(var(--u)/2)]">
+              {logos.map(({ src, alt }) => (
+                <Image
+                  key={src}
+                  src={src}
+                  alt={alt}
+                  width={120}
+                  height={60}
+                  className="h-[var(--u)] w-auto object-contain select-none invert mix-blend-darken opacity-70"
+                />
+              ))}
+            </div>
+          </section>
+
+          <ContactForm />
         </div>
-        <ContactForm />
       </div>
     </div>
   )

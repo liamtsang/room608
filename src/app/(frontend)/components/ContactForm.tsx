@@ -5,92 +5,74 @@ import { submitContact, type ContactFormState } from '../about/actions'
 
 const initialState: ContactFormState = { status: 'idle' }
 
-const inputClass =
-  'w-full bg-transparent border border-[#515151] px-2 py-1 focus:outline-none focus:border-[#282828] rounded-sm'
-
 export function ContactForm() {
   const [state, formAction, isPending] = useActionState(submitContact, initialState)
 
   if (state.status === 'success') {
     return (
-      <div className="mt-8 bg-[#C6B79C] outline-1 outline-[#3D3D3D] drop-shadow-md">
-        <h2 className="font-bold mb-3">Contact</h2>
-        <p>Thanks — your message has been sent.</p>
-      </div>
+      <section className="card card--prose">
+        <h2 className="m-0 card__header font-normal">Contact</h2>
+        <div className="card__body">
+          <p>Thanks — your message has been sent.</p>
+        </div>
+      </section>
     )
   }
 
   return (
-    <div className="mt-8">
-      <h2 className="font-bold mb-3">Contact</h2>
-      <form action={formAction} className="grid gap-3 max-w-md">
-        <input
-          type="text"
-          name="company"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="hidden"
-        />
-
-        <div>
-          {/*<label htmlFor="contact-name" className="block mb-1">
-            Name
-          </label>*/}
+    <section className="card card--kv">
+      <h2 className="m-0 card__header font-normal">Contact</h2>
+      <form action={formAction}>
+        <div className="card__body">
           <input
-            placeholder="NAME"
-            id="contact-name"
             type="text"
-            name="name"
-            className={inputClass}
+            name="company"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
           />
-          {state.fieldErrors?.name && <p className="text-red-800 mt-1">{state.fieldErrors.name}</p>}
-        </div>
 
-        <div>
-          {/*<label htmlFor="contact-email" className="block mb-1">
+          <label htmlFor="contact-name" className="card__key">
+            Name
+          </label>
+          <div className="card__val">
+            <input id="contact-name" type="text" name="name" />
+            {state.fieldErrors?.name && (
+              <p className="t-caption text-red-800 bg-none">{state.fieldErrors.name}</p>
+            )}
+          </div>
+
+          <label htmlFor="contact-email" className="card__key">
             Email
-          </label>*/}
-          <input
-            placeholder="EMAIL"
-            id="contact-email"
-            type="email"
-            name="email"
-            className={inputClass}
-          />
-          {state.fieldErrors?.email && (
-            <p className="text-red-800 mt-1">{state.fieldErrors.email}</p>
-          )}
-        </div>
+          </label>
+          <div className="card__val">
+            <input id="contact-email" type="email" name="email" />
+            {state.fieldErrors?.email && (
+              <p className="t-caption text-red-800 bg-none">{state.fieldErrors.email}</p>
+            )}
+          </div>
 
-        <div>
-          {/*<label htmlFor="contact-message" className="block mb-1">
+          <label htmlFor="contact-message" className="card__key">
             Message
-          </label>*/}
-          <textarea
-            placeholder="MESSAGE"
-            id="contact-message"
-            name="message"
-            rows={5}
-            className={inputClass}
-          />
-          {state.fieldErrors?.message && (
-            <p className="text-red-800 mt-1">{state.fieldErrors.message}</p>
-          )}
+          </label>
+          <div className="card__val">
+            <textarea id="contact-message" name="message" rows={5} />
+            {state.fieldErrors?.message && (
+              <p className="t-caption text-red-800 bg-none">{state.fieldErrors.message}</p>
+            )}
+          </div>
         </div>
 
-        {state.status === 'error' && state.message && (
-          <p className="text-red-800">{state.message}</p>
-        )}
-
-        <button
-          type="submit"
-          disabled={isPending}
-          className="bg-[#282828] text-white px-5 py-1 disabled:opacity-50 justify-self-start"
-        >
-          {isPending ? 'Sending…' : 'Send'}
-        </button>
+        <div className="card__footer">
+          {state.status === 'error' && state.message && (
+            <p className="t-caption text-red-800 bg-none">{state.message}</p>
+          )}
+          <button type="submit" disabled={isPending} className="card--action">
+            {isPending ? 'Sending…' : 'Send'}
+          </button>
+        </div>
       </form>
-    </div>
+    </section>
   )
 }
