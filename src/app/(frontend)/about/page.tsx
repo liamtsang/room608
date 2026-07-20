@@ -65,7 +65,9 @@ export default async function About() {
           </div>
 
           <section className="card card--prose">
-            <h1 className="m-0 card__header font-normal">Room 608</h1>
+            <div className='card__header'>
+              <h1 className="m-0 font-normal">-about</h1>
+            </div>
             <div className="card__body">
               <p>
                 Mark Mannucci and Jon Halperin have been collaborating since 2007. In the past 14
@@ -84,18 +86,22 @@ export default async function About() {
 
           <section aria-label="Awards">
             <div className="card card--tally">
-              <h2 className="m-0 card__header font-normal">Awards</h2>
+            <div className='card__header'>
+              <h1 className="m-0 font-normal">-awards</h1>
+            </div>
               <div className="card__body">
                 {awards.map(({ count, label }) => (
                   <Fragment key={label}>
-                    <span className="card__count">×{count}</span>
+                    <span className="card__count">{count}</span>
                     <span>{label}</span>
                   </Fragment>
                 ))}
               </div>
             </div>
             {/* Festival logos: one quiet monochrome row below the ledger. */}
-            <div className="mt-[var(--u)] flex flex-wrap items-center gap-[calc(var(--u)/2)]">
+          </section>
+          <ContactForm />
+            <div className="mt-[var(--u)] justify-between flex flex-wrap items-center gap-[calc(var(--u)/2)]">
               {logos.map(({ src, alt }) => (
                 <Image
                   key={src}
@@ -106,10 +112,7 @@ export default async function About() {
                   className="h-[var(--u)] w-auto object-contain select-none invert mix-blend-darken opacity-70"
                 />
               ))}
-            </div>
-          </section>
-
-          <ContactForm />
+          </div>
         </div>
       </div>
     </div>

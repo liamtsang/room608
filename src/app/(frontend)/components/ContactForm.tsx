@@ -11,7 +11,9 @@ export function ContactForm() {
   if (state.status === 'success') {
     return (
       <section className="card card--prose">
-        <h2 className="m-0 card__header font-normal">Contact</h2>
+        <div className='card__header'>
+          <h1 className="m-0 font-normal">-contact</h1>
+        </div>
         <div className="card__body">
           <p>Thanks — your message has been sent.</p>
         </div>
@@ -21,7 +23,9 @@ export function ContactForm() {
 
   return (
     <section className="card card--kv">
-      <h2 className="m-0 card__header font-normal">Contact</h2>
+      <div className='card__header'>
+        <h1 className="m-0 font-normal">-contact</h1>
+      </div>
       <form action={formAction}>
         <div className="card__body">
           <input

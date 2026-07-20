@@ -29,9 +29,11 @@ export default async function SitemapPage() {
     <div className="page min-h-screen">
       <MobileHamburger />
       <div className="column">
-        <div className="page-sections t-caption">
+        <div className="page-sections">
           <div className="card">
-            <h1 className="m-0 card__header font-normal">room608.nyc</h1>
+            <div className="card__header">
+            <h1 className="m-0 font-normal">-sitemap</h1>
+            </div>
             <ul className="card__body m-0 list-none">
               <li className="flex">
                 <span className="select-none whitespace-pre shrink-0">{BRANCH}</span>

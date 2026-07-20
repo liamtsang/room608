@@ -98,7 +98,7 @@ body {
 }
 
 .column {
-  width: min(calc(var(--u) * 24), calc(100% - var(--u) * 2));
+  width: min(calc(var(--u) * 28), calc(100% - var(--u) * 2));
   margin-inline: auto;
 }
 
@@ -154,20 +154,47 @@ button:focus-visible {
 .card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  box-shadow: calc(var(--u) / 8) calc(var(--u) / 8) 0 var(--shadow);
+  box-shadow: 0 calc(var(--u) / 8) 0 var(--shadow);
 }
 
 .card__header {
-  font-size: var(--text-label);
-  line-height: calc(var(--u) / 2); /* strip totals exactly one unit tall */
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: calc(var(--u) / 4) calc(var(--u) / 2);
-  border-bottom: 1px solid var(--card-border);
+    background: var(--accent);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.card__header > h1 {
+  width: fit-content;
+  min-width: 80%;
+  --cell-border: 0.75px;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      #357B86 var(--cell-border),
+      transparent var(--cell-border) 1ch
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      #357B86 var(--cell-border),
+      transparent var(--cell-border) 1lh
+    ),
+    repeating-linear-gradient(to right, var(--accent-muted) 0 1ch, transparent 1ch calc(1ch));
+  background-size:
+    1ch 100%,
+    100% 1lh,
+    calc(1ch + var(--cell-border)) 100%;
+  background-position: -0.5px 0;
+  padding-right: 1ch;
+
+  @media (max-width: 1024px) {
+    margin: calc(var(--u) / 2) 0;
+  }
+  line-height: calc(var(--u) * 1);
+  color: #FCDB7D;
+  font-weight: 500;
 }
 
 .card__body {
-  padding: calc(var(--u) / 2);
+  /*padding: calc(var(--u) / 2);*/
 }
 
 /* Optional footer strip — mirrors the header; holds a card's primary action. */
@@ -190,7 +217,7 @@ button:focus-visible {
 .card--tally .card__body > * {
   margin: 0;
   padding: calc(var(--u) / 4) calc(var(--u) / 2);
-  border-bottom: 1px solid var(--card-line);
+  border-bottom: 1px solid #09474380;
   min-width: 0;
 }
 
@@ -205,7 +232,11 @@ button:focus-visible {
 }
 
 .card__key {
-  color: var(--ink-muted);
+  color: var(--ink);
+}
+
+.card__val > *{
+    background-color: var(--card-cell);
 }
 
 .card__count {
@@ -220,7 +251,8 @@ button:focus-visible {
   width: 100%;
   border: 0;
   padding: 0;
-  background: transparent;
+  background-color: var(--card-cell);
+  border: 1px soldi var(--dot-color);
   font: inherit;
   color: var(--ink);
   resize: vertical;
@@ -238,9 +270,9 @@ button:focus-visible {
   background: var(--accent);
   color: white;
   border: 1px solid var(--card-border);
-  box-shadow: calc(var(--u) / 8) calc(var(--u) / 8) 0 var(--shadow);
+  box-shadow: 0 2px var(--shadow), inset 0 0 0 1px var(--accent-muted);
   font: inherit;
-  padding: calc(var(--u) / 8) calc(var(--u) / 2);
+  padding: calc(var(--u) / 8) calc(var(--u) / 1.5);
   cursor: pointer;
   width: fit-content;
 }
@@ -293,6 +325,8 @@ p {
   @media (max-width: 1024px) {
     margin: calc(var(--u) / 2) 0;
   }
+
+  line-height: calc(var(--u) * 1);
 }
 
 svg {

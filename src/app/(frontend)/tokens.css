@@ -13,7 +13,7 @@
 
 :root {
   /* ── grid ─────────────────────────────────────────────── */
-  --u: 32px; /* grid unit = dot spacing */
+  --u: 26px; /* grid unit = dot spacing */
   --dot-align: 0.5; /* 0.5 = content ON dots, 0 = BETWEEN dots */
 
   /* ── color ────────────────────────────────────────────── */
@@ -25,7 +25,8 @@
   --card-line: #c0b7a4; /* internal graph-paper + cell dividers */
   --card-cell: #d3c8b3; /* graph-paper cell fill (card-internal) */
   --card-border: #3d3d3d; /* dark card outline */
-  --accent: #0f766e; /* teal — links, primary actions, logo. Nothing else. */
+  --accent: #065A67; /* teal — links, primary actions, logo. Nothing else. */
+  --accent-muted: #3F808A;
   --shadow: #3d3d3d; /* hard offset shadow color */
 
   /* ── type ─────────────────────────────────────────────── */
