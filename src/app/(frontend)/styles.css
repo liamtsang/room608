@@ -34,7 +34,6 @@
 
 html {
   font-size: var(--text-body);
-  line-height: var(--u);
 
   background: rgb(0, 0, 0);
   -webkit-font-smoothing: antialiased;
@@ -69,12 +68,21 @@ body {
 
 body {
   font-family: var(--font-mono);
-  line-height: var(--u); /* 1lh = 1 unit: text rows and prose texture ride the grid */
   height: fit-content;
   min-height: 100%;
 
   margin: 0;
   color: var(--ink);
+}
+
+/* 1lh = 1 unit: text rows and the prose texture ride the grid. Scoped to the
+   site surfaces (interior pages, work canvas, nav) rather than body/html so
+   overlaid tooling UI (DialKit) keeps its own natural row metrics — inheriting
+   the 26px grid line-height inflated its collapsed folder rows to ~33px. */
+.page,
+.dot-grid-bg,
+nav {
+  line-height: var(--u);
 }
 
 /* ── Grid system (Phase 1) ───────────────────────────────────
