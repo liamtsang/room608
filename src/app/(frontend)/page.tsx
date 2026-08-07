@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { Workspace } from './Workspace'
+import { IntroOverlay } from './components/IntroOverlay'
 import './styles.css'
 
 // Render at request time against the live D1 (not prerendered at build). This
@@ -21,6 +22,7 @@ export default async function HomePage() {
 
   return (
     <div className="dot-grid-bg w-full h-full">
+      <IntroOverlay />
       <Workspace projects={projects} />
     </div>
   )

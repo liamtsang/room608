@@ -8,12 +8,17 @@ import { ProjectConveyor } from './components/ProjectConveyor'
 import { usePageTransition } from './components/TransitionContext'
 import { MobileGrid } from './components/MobileGrid'
 import { MobileHamburger } from './components/MobileHamburger'
+import { groupCreditsByRole } from './components/credits'
 
 export function Workspace({ projects }: { projects: Project[] }) {
   const { transitioning } = usePageTransition()
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  // Which grid column the selection came from — the mobile detail panel slides
+  // in from that side. Desktop selections don't pass a side and default right.
+  const [selectedSide, setSelectedSide] = useState<'left' | 'right'>('right')
 
-  const handleSelectProject = useCallback((id: number) => {
+  const handleSelectProject = useCallback((id: number, side: 'left' | 'right' = 'right') => {
+    setSelectedSide(side)
     setSelectedId(id)
   }, [])
 
@@ -77,9 +82,9 @@ export function Workspace({ projects }: { projects: Project[] }) {
           {selected && (
             <motion.div
               key={`detail-${selected.id}`}
-              initial={{ x: '100%' }}
+              initial={{ x: selectedSide === 'left' ? '-100%' : '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
+              exit={{ x: selectedSide === 'left' ? '-100%' : '100%' }}
               transition={{ type: 'spring', stiffness: 260, damping: 30 }}
               className="dot-grid-bg absolute inset-0 z-20 flex flex-col"
             >
@@ -110,10 +115,14 @@ export function Workspace({ projects }: { projects: Project[] }) {
                       <div className="outline-1 outline-color-[#3D3D3D] p-2">Title</div>
                       <div className="outline-1 outline-color-[#3D3D3D] p-2">{selected.title}</div>
                     </div>
-                    {credits.map((c, i) => (
+                    {groupCreditsByRole(credits).map((row, i) => (
                       <div className="grid grid-cols-subgrid col-span-2 w-fit gap-2" key={i}>
-                        <div className="outline-1 outline-color-[#3D3D3D] p-2">{c.role}</div>
-                        <div className="outline-1 outline-color-[#3D3D3D] p-2">{c.name}</div>
+                        <div className="outline-1 outline-color-[#3D3D3D] p-2">{row.role}</div>
+                        <div className="outline-1 outline-color-[#3D3D3D] p-2">
+                          {row.names.map((name) => (
+                            <div key={name}>{name}</div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>

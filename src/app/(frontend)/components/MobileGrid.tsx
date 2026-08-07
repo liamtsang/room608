@@ -88,7 +88,7 @@ function PathTile({
   totalLen: number
   itemSpacing: number
   offPad: number
-  onSelect: (id: number) => void
+  onSelect: (id: number, side: 'left' | 'right') => void
   innerRef?: (el: HTMLDivElement | null) => void
 }) {
   // Vertical analog of the desktop serpentine: virtual position v walks a
@@ -118,14 +118,17 @@ function PathTile({
         width: '100%',
       }}
     >
-      <Tile project={project} onClick={() => onSelect(project.id)} />
+      <Tile
+        project={project}
+        onClick={() => onSelect(project.id, colIdx === 0 ? 'left' : 'right')}
+      />
     </motion.div>
   )
 }
 
 interface MobileGridProps {
   projects: Project[]
-  onSelect: (id: number) => void
+  onSelect: (id: number, side: 'left' | 'right') => void
 }
 
 export function MobileGrid({ projects, onSelect }: MobileGridProps) {

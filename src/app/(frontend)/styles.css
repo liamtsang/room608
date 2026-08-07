@@ -194,7 +194,7 @@ button:focus-visible {
   padding-right: 1ch;
 
   @media (max-width: 1024px) {
-    margin: calc(var(--u) / 2) 0;
+    /*margin: calc(var(--u) / 2) 0;*/
   }
   line-height: calc(var(--u) * 1);
   color: #FCDB7D;
@@ -331,7 +331,7 @@ p {
   padding-right: 1ch;
 
   @media (max-width: 1024px) {
-    margin: calc(var(--u) / 2) 0;
+    /*margin: calc(var(--u) / 2) 0;*/
   }
 
   line-height: calc(var(--u) * 1);

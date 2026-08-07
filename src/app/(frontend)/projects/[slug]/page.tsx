@@ -9,6 +9,7 @@ import type { Media, Project } from '@/payload-types'
 import { getSiteUrl, absoluteUrl } from '@/lib/site'
 import { excerpt } from '@/lib/lexical'
 import { awardLabel } from '@/lib/awards'
+import { groupCreditsByRole } from '../../components/credits'
 import '../../styles.css'
 
 // Render at request time against live D1 (same rationale as the homepage: keep
@@ -173,7 +174,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <div className="column">
         <div className="page-sections">
           <nav className="t-caption h-[var(--u)] content-center">
-            <Link href="/">← work</Link>
+            <Link href="/sitemap">← sitemap</Link>
           </nav>
 
           <h1 className="m-0 t-title">{project.title}</h1>
@@ -194,10 +195,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <section aria-label="Credits" className="card card--kv">
               <h2 className="m-0 card__header font-normal">Credits</h2>
               <dl className="card__body">
-                {credits.map((c, i) => (
+                {groupCreditsByRole(credits).map((row, i) => (
                   <Fragment key={i}>
-                    <dt className="card__key">{c.role}</dt>
-                    <dd className="card__val">{c.name}</dd>
+                    <dt className="card__key">{row.role}</dt>
+                    <dd className="card__val">
+                      {row.names.map((name) => (
+                        <div key={name}>{name}</div>
+                      ))}
+                    </dd>
                   </Fragment>
                 ))}
               </dl>

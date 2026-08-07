@@ -16,7 +16,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import VimeoPlayer from '@vimeo/player'
 import { useDialKit } from 'dialkit'
 import type { Media, Project } from '@/payload-types'
-import { FlipCell, groupCredits } from './CreditFlip'
+import { primaryCredit } from './credits'
 import { useRoom } from './RoomContext'
 
 const ROW_COUNT = 3
@@ -728,31 +728,21 @@ function CreditCard({ project, dir, card }: { project: Project; dir: 1 | -1; car
           <div className="outline-1 outline-[#3D3D3D] px-3 py-2 text-sm max-w-[30ch]">
             {project.title}
           </div>
-          {groupCredits(project.credits ?? []).map((row, i) => {
+          {(() => {
+            const credit = primaryCredit(project.credits ?? [])
+            if (!credit) return null
             const cell = 'outline-1 outline-[#3D3D3D] px-3 py-2 text-sm'
-            if (row.kind === 'person') {
-              return (
-                <Fragment key={i}>
-                  <FlipCell values={row.roles} className={`${cell} text-center`} />
-                  <div className={cell}>{row.name}</div>
-                </Fragment>
-              )
-            }
-            if (row.kind === 'role') {
-              return (
-                <Fragment key={i}>
-                  <div className={`${cell} text-center`}>{row.role}</div>
-                  <FlipCell values={row.names} className={cell} />
-                </Fragment>
-              )
-            }
             return (
-              <Fragment key={i}>
-                <div className={`${cell} text-center`}>{row.role}</div>
-                <div className={cell}>{row.name}</div>
+              <Fragment>
+                <div className={`${cell} text-center`}>{credit.role}</div>
+                <div className={cell}>
+                  {credit.names.map((name) => (
+                    <div key={name}>{name}</div>
+                  ))}
+                </div>
               </Fragment>
             )
-          })}
+          })()}
         </div>
       </div>
     </div>
@@ -877,8 +867,8 @@ export function ProjectConveyor({
         radius: [0, 0, 32, 1],
         borderWidth: [4, 0, 16, 1],
         borderColor: '#000000',
-        hoverScale: [1.01, 1, 1.25, 0.01],
-        tapScale: [0.97, 0.8, 1, 0.01],
+        hoverScale: [1, 1, 1.25, 0.01],
+        tapScale: [0.98, 0.8, 1, 0.01],
       },
       fade: {
         tint: FADE_TINT, // color blended into the duplicate bg layer when faded
@@ -1161,4 +1151,3 @@ export function ProjectConveyor({
     </>
   )
 }
-
