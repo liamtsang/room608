@@ -73,6 +73,12 @@ body {
 
   margin: 0;
   color: var(--ink);
+
+  /* Smaller body type on phones. Set on body, not html, so rem-derived
+     spacing (Tailwind paddings/gaps) keeps its desktop scale. */
+  @media (max-width: 768px) {
+    font-size: 13px;
+  }
 }
 
 /* 1lh = 1 unit: text rows and the prose texture ride the grid. Scoped to the

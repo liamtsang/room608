@@ -14,7 +14,7 @@ import type { Media, Project } from '@/payload-types'
 import { useRoom } from './RoomContext'
 
 const COLUMN_COUNT = 2
-const TILE_GAP = 12
+const TILE_GAP = 8
 const TOUCH_STEP = 1
 const WHEEL_STEP = 1.5
 // Near-critically damped so the loop tracks the finger closely while dragging
@@ -48,9 +48,11 @@ function Tile({ project, onClick }: { project: Project; onClick: () => void }) {
       whileTap={{ scale: 0.97 }}
       className="cursor-pointer text-left w-full block"
     >
-      <div className="p-1 flex flex-col gap-1 w-full">
+      {/* p-0.5 gives the outline (drawn outside the box) room to render before
+          the column's overflow clip — without it the ring is cut at the edges. */}
+      <div className="p-0.5 flex flex-col w-full">
         {thumb?.url ? (
-          <div className="overflow-hidden border border-white outline-2 outline-[#3D3D3D] aspect-[16/9] w-full">
+          <div className="outline-1 border-b-3 border-[rgb(30,30,30)] overflow-hidden aspect-[16/9] w-full">
             <img
               src={thumb.url}
               alt={thumb.alt ?? project.title}
@@ -59,7 +61,7 @@ function Tile({ project, onClick }: { project: Project; onClick: () => void }) {
             />
           </div>
         ) : (
-          <div className="border border-white outline-2 outline-[#3D3D3D] bg-[#b3a488] aspect-[16/9] w-full" />
+          <div className="outline-1 border-b-3 border-[rgb(30,30,30)] bg-[#b3a488] aspect-[16/9] w-full" />
         )}
       </div>
     </motion.button>
@@ -266,8 +268,8 @@ export function MobileGrid({ projects, onSelect }: MobileGridProps) {
   const offPad = (segLen - columnHeight) / 2
 
   return (
-    <div ref={containerRef} className="h-full overflow-hidden px-3" style={{ touchAction: 'none' }}>
-      <div className="grid grid-cols-2 gap-3 h-full">
+    <div ref={containerRef} className="h-full overflow-hidden px-2" style={{ touchAction: 'none' }}>
+      <div className="grid grid-cols-2 gap-2 h-full">
         {[0, 1].map((colIdx) => (
           <div
             key={colIdx}
