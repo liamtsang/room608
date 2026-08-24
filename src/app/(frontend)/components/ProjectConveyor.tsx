@@ -84,7 +84,11 @@ type PathParams = {
 
 // Screen x of a tile for a given scroll value s and intro progress p. Returns
 // OFFSCREEN when the tile's virtual position falls outside this row's segment.
-function pathX(s: number, p: number, { index, rowIdx, itemSpacing, totalLen, segLen, offPad }: PathParams) {
+function pathX(
+  s: number,
+  p: number,
+  { index, rowIdx, itemSpacing, totalLen, segLen, offPad }: PathParams,
+) {
   if (segLen <= 0 || totalLen <= 0 || itemSpacing <= 0) return OFFSCREEN
   let v = index * itemSpacing + s + (p - 1) * totalLen
   if (p >= 0.9999) v = mod(v, totalLen)
@@ -628,7 +632,19 @@ function SlidePanel({
   const opacity = useMotionValue(1)
   const x = useTransform([tileX, offset], ([t, o]: number[]) => t + o)
 
+  // The completion callbacks live in a ref so a parent re-render (which
+  // recreates the inline onExitComplete) doesn't re-run the exit branch below:
+  // restarting the exit animation stops the old one without resolving its
+  // promise, so safeToRemove would never fire and AnimatePresence would keep
+  // the panel mounted forever.
+  const onDoneRef = useRef({ onExitComplete, safeToRemove })
+  onDoneRef.current = { onExitComplete, safeToRemove }
+
   useEffect(() => {
+    const done = () => {
+      onDoneRef.current.onExitComplete?.()
+      onDoneRef.current.safeToRemove?.()
+    }
     if (isPresent) {
       const ctrl = animate(offset, dir * tilePitch, spring)
       return () => ctrl.stop()
@@ -636,30 +652,13 @@ function SlidePanel({
     // Nav step: the previous item snaps out fast instead of folding back.
     if (fastExitRef?.current) {
       const ctrl = animate(opacity, 0, { duration: fastExitDuration, ease: 'easeOut' })
-      ctrl.then(() => {
-        onExitComplete?.()
-        safeToRemove?.()
-      })
+      ctrl.then(done)
       return () => ctrl.stop()
     }
     const ctrl = animate(offset, 0, spring)
-    ctrl.then(() => {
-      onExitComplete?.()
-      safeToRemove?.()
-    })
+    ctrl.then(done)
     return () => ctrl.stop()
-  }, [
-    isPresent,
-    dir,
-    tilePitch,
-    offset,
-    opacity,
-    spring,
-    fastExitRef,
-    fastExitDuration,
-    safeToRemove,
-    onExitComplete,
-  ])
+  }, [isPresent, dir, tilePitch, offset, opacity, spring, fastExitRef, fastExitDuration])
 
   return (
     <motion.div
@@ -778,7 +777,16 @@ function VerticalPanel({
   const opacity = useMotionValue(1)
   const x = useTransform(tileX, (t) => t)
 
+  // Same latest-callback ref as SlidePanel: keeps parent re-renders from
+  // restarting the exit animation and starving safeToRemove.
+  const onDoneRef = useRef({ onExitComplete, safeToRemove })
+  onDoneRef.current = { onExitComplete, safeToRemove }
+
   useEffect(() => {
+    const done = () => {
+      onDoneRef.current.onExitComplete?.()
+      onDoneRef.current.safeToRemove?.()
+    }
     if (isPresent) {
       const ctrl = animate(offsetY, dir * verticalPitch, spring)
       return () => ctrl.stop()
@@ -786,30 +794,13 @@ function VerticalPanel({
     // Nav step: snap out fast instead of folding back into the tile.
     if (fastExitRef?.current) {
       const ctrl = animate(opacity, 0, { duration: fastExitDuration, ease: 'easeOut' })
-      ctrl.then(() => {
-        onExitComplete?.()
-        safeToRemove?.()
-      })
+      ctrl.then(done)
       return () => ctrl.stop()
     }
     const ctrl = animate(offsetY, 0, spring)
-    ctrl.then(() => {
-      onExitComplete?.()
-      safeToRemove?.()
-    })
+    ctrl.then(done)
     return () => ctrl.stop()
-  }, [
-    isPresent,
-    dir,
-    verticalPitch,
-    offsetY,
-    opacity,
-    spring,
-    fastExitRef,
-    fastExitDuration,
-    safeToRemove,
-    onExitComplete,
-  ])
+  }, [isPresent, dir, verticalPitch, offsetY, opacity, spring, fastExitRef, fastExitDuration])
 
   return (
     <motion.div
@@ -908,18 +899,33 @@ export function ProjectConveyor({
   const [tileWidth, setTileWidth] = useState(0)
   const [tileHeight, setTileHeight] = useState(0)
 
+  // Both measurement observers skip updates while a tile's frame is in native
+  // fullscreen: the transition resizes the viewport (and collapses the
+  // fullscreened tile's wrapper out of flow), and letting those transient
+  // sizes into state recomputes the whole serpentine layout — unmounting the
+  // playing video and, on exit, storming enough re-renders to hang the tab.
+  // The fullscreenchange listener re-measures once after exit; by then the
+  // layout is back to its pre-fullscreen size, so the setStates bail.
   useEffect(() => {
     if (!rowEl) return
-    const update = () => setRowWidth(rowEl.clientWidth)
+    const update = () => {
+      if (document.fullscreenElement) return
+      setRowWidth(rowEl.clientWidth)
+    }
     update()
     const ro = new ResizeObserver(update)
     ro.observe(rowEl)
-    return () => ro.disconnect()
+    document.addEventListener('fullscreenchange', update)
+    return () => {
+      ro.disconnect()
+      document.removeEventListener('fullscreenchange', update)
+    }
   }, [rowEl])
 
   useEffect(() => {
     if (!tileEl) return
     const update = () => {
+      if (document.fullscreenElement) return
       const rect = tileEl.getBoundingClientRect()
       setTileWidth(rect.width)
       setTileHeight(rect.height)
@@ -927,7 +933,11 @@ export function ProjectConveyor({
     update()
     const ro = new ResizeObserver(update)
     ro.observe(tileEl)
-    return () => ro.disconnect()
+    document.addEventListener('fullscreenchange', update)
+    return () => {
+      ro.disconnect()
+      document.removeEventListener('fullscreenchange', update)
+    }
   }, [tileEl])
 
   useEffect(() => {
@@ -1016,9 +1026,7 @@ export function ProjectConveyor({
   // or wheel step plays the next video instantly instead of buffering on land.
   const selIdx = selectedId != null ? projects.findIndex((p) => p.id === selectedId) : -1
   const preloadIds =
-    selIdx >= 0
-      ? new Set([projects[(selIdx - 1 + N) % N].id, projects[(selIdx + 1) % N].id])
-      : null
+    selIdx >= 0 ? new Set([projects[(selIdx - 1 + N) % N].id, projects[(selIdx + 1) % N].id]) : null
 
   // Step to the next/previous project in the sequence (wraps at the ends).
   // Shifting scroll by one itemSpacing lands the neighbour project in the
