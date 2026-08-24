@@ -207,6 +207,37 @@ button:focus-visible {
   font-weight: 500;
 }
 
+.card__header > h2 {
+  width: fit-content;
+  min-width: 80%;
+  --cell-border: 0.75px;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      #357B86 var(--cell-border),
+      transparent var(--cell-border) 1ch
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      #357B86 var(--cell-border),
+      transparent var(--cell-border) 1lh
+    ),
+    repeating-linear-gradient(to right, var(--accent-muted) 0 1ch, transparent 1ch calc(1ch));
+  background-size:
+    1ch 100%,
+    100% 1lh,
+    calc(1ch + var(--cell-border)) 100%;
+  background-position: -0.5px 0;
+  padding-right: 1ch;
+
+  @media (max-width: 1024px) {
+    /*margin: calc(var(--u) / 2) 0;*/
+  }
+  line-height: calc(var(--u) * 1);
+  color: #FCDB7D;
+  font-weight: 500;
+}
+
 .card__body {
   /*padding: calc(var(--u) / 2);*/
 }
